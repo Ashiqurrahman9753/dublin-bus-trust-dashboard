@@ -98,14 +98,23 @@ st.markdown("""
         font-weight: 700;
     }
     
-    /* Sidebar */
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
-    }
-    
-    section[data-testid="stSidebar"] .stRadio label {
-        font-weight: 500;
-    }
+    /* Sidebar - Dark Theme */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+}
+
+section[data-testid="stSidebar"] * {
+    color: #e0e0e0 !important;
+}
+
+section[data-testid="stSidebar"] .stRadio label {
+    color: #ffffff !important;
+    font-weight: 500;
+}
+
+section[data-testid="stSidebar"] .stMarkdown {
+    color: #e0e0e0 !important;
+}
     
     /* Section Headers */
     .section-divider {
@@ -172,57 +181,50 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # Sidebar navigation
-st.sidebar.markdown("## 🚌 Navigation")
+st.sidebar.markdown("## 🚌 Dublin Bus Monitor")
+st.sidebar.caption("Real-time service tracking")
+st.sidebar.markdown("---")
 
+st.sidebar.markdown("### 📱 Choose View")
 page = st.sidebar.radio(
-    "Select Page:",
-    ["📊 Live Monitor", "📈 Historical Analysis"],
+    "Navigation:",
+    ["📊 Overview", "🗺️ Live Map", "📈 Analytics", "📋 Data Table"],
     label_visibility="collapsed"
 )
 
 st.sidebar.markdown("---")
 
-# Dashboard info
-st.sidebar.markdown("""
-### 🎯 Dashboard Info
+# Collapsible About section
+with st.sidebar.expander("ℹ️ About This Dashboard", expanded=False):
+    st.markdown("""
+**Real-time Dublin Bus Monitoring**
 
-| Feature | Description |
-|---------|-------------|
-| **Live Monitor** | Real-time data (2hr window) |
-| **Historical** | Full day analysis |
-| **Updates** | Every 60 seconds |
-| **Source** | NTA GTFS-RT API |
+- **Data Source**: NTA GTFS-Realtime API
+- **Update Frequency**: Every 60 seconds
+- **Coverage**: 37 routes across Dublin
 
----
-
-### 🚦 Status Legend
-
-| Status | Threshold |
-|--------|-----------|
-| ✅ On Time | ±2 min |
-| ⚠️ Delayed | 2-10 min |
-| 🔴 Severe | >10 min |
-| 👻 Ghost | Cancelled |
-
----
-
-### 📍 Route Types
-
-| Type | Routes |
-|------|--------|
-| **Spine** | E1, E2, F1, F2, G1, G2 |
-| **C-Routes** | C1-C6 |
-| **Orbital** | S2, S4, S6, S8 |
-| **Night** | N2, N4, N6 |
-| **Local** | L12, L14, L25 |
+**Status Meanings:**
+- ✅ On Time: Within ±2 minutes
+- ⚠️ Delayed: 2-10 minutes late
+- 🔴 Severe: More than 10 minutes
+- 👻 Missing: Scheduled but not tracked
 """)
 
 st.sidebar.markdown("---")
-st.sidebar.caption("Dublin Bus Innovation Challenge 2026")
 st.sidebar.caption("CS Masters Portfolio Project")
+st.sidebar.caption("Dublin Bus Innovation Challenge 2026")
 
-# Route pages
-if page == "📊 Live Monitor":
+# Store page selection in session state for live_monitor to use
+st.session_state['selected_view'] = page
+
+# Add refresh data button in sidebar
+st.sidebar.markdown("---")
+if st.sidebar.button("🔄 Refresh Data", use_container_width=True, help="Clear cache and reload latest data"):
+    st.cache_data.clear()
+    st.rerun()
+
+# Route to appropriate page module
+if page in ["📊 Overview", "🗺️ Live Map", "📈 Analytics", "📋 Data Table"]:
     import live_monitor
     live_monitor.show()
 else:
